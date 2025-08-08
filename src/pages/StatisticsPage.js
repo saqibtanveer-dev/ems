@@ -541,7 +541,7 @@ function showAttemptDetailsModal(attemptId) {
 
   // Fetch and render actual details
   fetchAttemptById(attemptId)
-    .then((data) => {
+    .then(async (data) => {
       const attempt = data.attempt || data;
       const student = attempt.student || { firstName: "Unknown", lastName: "Student" };
       const answers = attempt.answers || [];
@@ -549,9 +549,39 @@ function showAttemptDetailsModal(attemptId) {
       const endTime = attempt.endTime ? new Date(attempt.endTime) : null;
       const duration = endTime && startTime ? ((endTime - startTime) / 60000).toFixed(1) : "-";
       const score = attempt.score !== undefined ? `${attempt.score}%` : "-";
-      // Render answers as a list
+      // Fetch exam and questions
+      let questions = [];
+      try {
+        const examResp = await fetchExamById(attempt.examId);
+        const exam = examResp.exam || examResp;
+        questions = exam.questions || [];
+      } catch (e) {
+        // fallback: no questions
+      }
+      // Render answers as a list with question text and actual MCQ option text
       const answersHtml = answers.length
-        ? `<ul>${answers.map(a => `<li><b>Q:</b> ${a.questionText || a.question || a.qid || ''}<br/><b>Ans:</b> ${a.answer || a.selectedOption || ''}</li>`).join('')}</ul>`
+        ? `<ul>${answers.map(a => {
+            const q = questions.find(q => (q._id || q.id) === (a.questionId && a.questionId.toString && a.questionId.toString()));
+            let answerText = '';
+            if (q) {
+              if (q.type === 'mcq' && Array.isArray(q.options)) {
+                // If answer is a number (index), show the option text
+                if (typeof a.answer === 'number' && q.options[a.answer] !== undefined) {
+                  answerText = q.options[a.answer];
+                } else if (Array.isArray(a.answer)) {
+                  // If answer is an array (for multi-select MCQ)
+                  answerText = a.answer.map(idx => q.options[idx]).filter(Boolean).join(', ');
+                } else {
+                  answerText = a.answer;
+                }
+              } else {
+                answerText = a.answer;
+              }
+            } else {
+              answerText = a.answer;
+            }
+            return `<li><b>Q:</b> ${q ? q.text : a.questionId}<br/><b>Ans:</b> ${answerText !== undefined ? answerText : ''}</li>`;
+          }).join('')}</ul>`
         : '<p>No answers recorded.</p>';
       modal.querySelector(".modal-content").innerHTML = `
         <span class="close-btn">&times;</span>

@@ -1,6 +1,6 @@
 export async function login({ email, password, role }) {
   try {
-    const res = await fetch("http://localhost:3000/api/auth/login", {
+    const res = await fetch("http://192.168.70.197:3000/api/auth/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email, password, role }),
@@ -57,7 +57,7 @@ export async function register(userData) {
       }
     }
 
-    const res = await fetch("http://localhost:3000/api/auth/register", {
+    const res = await fetch("http://192.168.70.197:3000/api/auth/register", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(userData),

@@ -2,7 +2,7 @@
  * API module for exam attempt-related operations
  */
 
-const API_BASE_URL = "http://localhost:3000/api/attempts";
+const API_BASE_URL = "http://192.168.70.197:3000/api/attempts";
 
 /**
  * Submit an exam attempt
